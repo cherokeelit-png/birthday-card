@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Card</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f5e6c8;
+      font-family: 'Georgia', serif;
+    }
+
+    .scene { perspective: 1200px; }
+
+    .card {
+      width: 350px;
+      height: 500px;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 1s;
+    }
+
+    .card.open { transform: rotateY(-160deg); }
+
+    .side {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .front {
+      background: #d94f4f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 1.8em;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .inside {
+      background: #fff8e7;
+      transform: rotateY(180deg);
+      padding: 20px;
+      box-sizing: border-box;
+      overflow-y: auto;
+    }
+
+    .message {
+      font-size: 1.1em;
+      line-height: 1.6;
+      color: #222;
+      white-space: pre-line;
+      border-right: 2px solid rgba(0,0,0,0.5);
+      width: 0;
+      overflow: hidden;
+    }
+
+    .signature {
+      margin-top: 20px;
+      opacity: 0;
+      transition: opacity 2s ease-in;
+    }
+
+    .signature.show { opacity: 1; }
+
+    .signature img { width: 180px; }
+
+  </style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="card" id="card" onclick="openCard()">
+    <div class="side front">Tap to Open 💌</div>
+
+    <div class="side inside">
+      <div class="message" id="message"></div>
+
+      <div class="signature" id="signature">
+        <img src="01FE6522-B064-414B-8AF5-BA065E30A30B.jpeg" alt="signature">
+      </div>
+    </div>
+  </div>
+</div>
+
+<audio id="audio" src="birthday_audio.mp3"></audio>
+
+
+<script>
+const fullText = `Happy Birthday, Son.
+
+This is the first year I won’t get to see you on your birthday, and that hurts more than I can put into words. But even though I’m not there the way I used to be, I need you to know—I’m still with you. Every step, every hard day, every moment you feel like you’re carrying too much… I’m right there.
+
+I know life’s been heavy lately. I see it. I wish I could take some of that weight off you, but instead I’m up here, still cheering you on like I always have. And I couldn’t be more proud of the man you are.
+
+Today, take a moment for yourself. Breathe. Remember the good times. And have a couple beers… one for me and one for you. I’ll be right there with you.
+
+I love you more than anything—always have, always will.`;
+
+function sleep(ms) {
+  return new Promise(r => setTimeout(r, ms));
+}
+
+// emotional typewriter with punctuation pauses
+async function typeWriter(element) {
+  element.textContent = "";
+
+  for (let i = 0; i < fullText.length; i++) {
+    element.textContent += fullText[i];
+
+    const char = fullText[i];
+
+    let delay = 25;
+
+    if (char === "," ) delay = 120;
+    if (char === "." ) delay = 250;
+    if (char === "
+") delay = 350;
+    if (char === "…") delay = 400;
+
+    await sleep(delay);
+  }
+
+  document.getElementById("signature").classList.add("show");
+}
+
+async function openCard() {
+  const card = document.getElementById('card');
+  const audio = document.getElementById('audio');
+  const message = document.getElementById('message');
+
+  card.classList.add('open');
+
+  try {
+    await audio.play();
+  } catch(e) {
+    console.log("Audio play blocked:", e);
+  }
+
+  // small delay so animation feels natural
+  await sleep(900);
+
+  typeWriter(message);
+}
+</script>
+
+
+</body>
+</html>
